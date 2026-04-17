@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Letter To Brother</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&amp;family=DM+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+  html, body { height: 100%; margin: 0; }
+
+  .scene { perspective: 800px; }
+
+  /* Envelope body */
+  .envelope {
+    width: min(340px, 85vw);
+    height: min(220px, 55vw);
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.3s;
+  }
+  .envelope:hover { transform: scale(1.03); }
+
+  .envelope-body {
+    width: 100%;
+    height: 100%;
+    background: #e8985e;
+    border-radius: 6px;
+    position: relative;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+    overflow: hidden;
+  }
+
+  /* Inner shadow triangle */
+  .envelope-body::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 100%;
+    background: linear-gradient(to bottom right, transparent 49.5%, #d4844e 50%) left top / 50% 100% no-repeat,
+                linear-gradient(to bottom left, transparent 49.5%, #d4844e 50%) right top / 50% 100% no-repeat;
+    z-index: 1;
+  }
+
+  /* Flap */
+  .envelope-flap {
+    width: 100%;
+    height: 60%;
+    position: absolute;
+    top: 0; left: 0;
+    transform-origin: top center;
+    transform: rotateX(0deg);
+    transition: transform 0.6s ease-in-out;
+    z-index: 5;
+  }
+  .envelope-flap::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to bottom, #f0a46a 0%, #e8985e 100%);
+    clip-path: polygon(0 0, 50% 100%, 100% 0);
+    border-radius: 6px 6px 0 0;
+  }
+
+  .envelope.opened .envelope-flap {
+    transform: rotateX(180deg);
+    z-index: 0;
+  }
+
+  /* Heart seal */
+  .heart-seal {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 6;
+    font-size: 28px;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));
+    transition: opacity 0.3s 0.1s;
+  }
+  .envelope.opened .heart-seal { opacity: 0; }
+
+  /* Tap text */
+  .tap-text {
+    position: absolute;
+    bottom: 18%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    font-family: 'Caveat', cursive;
+    font-size: 18px;
+    color: #fff;
+    opacity: 0.9;
+    animation: tapPulse 1.8s ease-in-out infinite;
+    white-space: nowrap;
+  }
+  .envelope.opened .tap-text { display: none; }
+
+  @keyframes tapPulse {
+    0%, 100% { opacity: 0.6; transform: translateX(-50%) scale(1); }
+    50% { opacity: 1; transform: translateX(-50%) scale(1.08); }
+  }
+
+  /* Letter */
+  .letter-wrapper {
+    position: absolute;
+    width: min(340px, 85vw);
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 50%;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .letter-wrapper.show {
+    animation: letterRise 0.8s 0.5s ease-out forwards;
+    pointer-events: auto;
+  }
+
+  @keyframes letterRise {
+    0% { opacity: 0; transform: translateX(-50%) translateY(60px); }
+    100% { opacity: 1; transform: translateX(-50%) translateY(-20px); }
+  }
+
+  .letter {
+    background: #fffef7;
+    border-radius: 8px;
+    padding: 32px 28px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+    position: relative;
+    border: 1px solid #f0e6d3;
+  }
+  .letter::before {
+    content: '';
+    position: absolute;
+    top: 12px; left: 16px; right: 16px;
+    height: 2px;
+    background: repeating-linear-gradient(to right, #e8dcc8 0, #e8dcc8 8px, transparent 8px, transparent 16px);
+  }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .confetti-piece.burst {
+    animation: confettiFall var(--duration) var(--delay) ease-out forwards;
+  }
+  @keyframes confettiFall {
+    0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+    20% { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.3); }
+  }
+
+  /* Stars */
+  .star {
+    position: fixed;
+    pointer-events: none;
+    z-index: 99;
+    opacity: 0;
+    font-size: 20px;
+  }
+  .star.burst {
+    animation: starPop 1s var(--delay) ease-out forwards;
+  }
+  @keyframes starPop {
+    0% { opacity: 0; transform: scale(0) rotate(0deg); }
+    30% { opacity: 1; transform: scale(1.3) rotate(90deg); }
+    100% { opacity: 0; transform: scale(0.5) rotate(200deg) translateY(60px); }
+  }
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js" type="text/javascript"></script>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full overflow-auto">
+  <div id="app" class="h-full w-full flex flex-col items-center justify-center relative" style="background: linear-gradient(145deg, #fdf6ee 0%, #fce4d6 50%, #f5d5c3 100%);"><!-- Confetti container -->
+   <div id="confetti-container"></div><!-- Envelope -->
+   <div class="scene">
+    <div class="envelope" id="envelope" onclick="openEnvelope()" role="button" aria-label="Tap to open envelope">
+     <div class="envelope-flap"></div>
+     <div class="envelope-body"></div>
+     <div class="tap-text" id="tap-text">
+      tap to open
+     </div>
+    </div>
+   </div><!-- Letter -->
+   <div class="letter-wrapper" id="letter-wrapper">
+    <div class="letter">
+     <p id="letter-greeting" style="font-family:'Caveat',cursive; font-size:28px; font-weight:700; color:#c0392b; margin:0 0 12px 0;">🎉 Congratulations Saim!</p>
+     <p id="letter-body" style="font-family:'Caveat',cursive; font-size:20px; color:#4a3728; line-height:1.6; margin:0 0 16px 0;">You got your first ever job offer, and that too from TCS! Celebrate little wins, InshaAllah many more offer letters to come! Proud of you! </p>
+     <p id="letter-signoff" style="font-family:'Caveat',cursive; font-size:22px; font-weight:600; color:#c0392b; margin:0; text-align:right;">From, Anam</p>
+    </div>
+   </div>
+  </div>
+  <script>
+  let opened = false;
+
+  function openEnvelope() {
+    if (opened) return;
+    opened = true;
+    document.getElementById('envelope').classList.add('opened');
+    setTimeout(() => {
+      document.getElementById('letter-wrapper').classList.add('show');
+      burstConfetti();
+    }, 400);
+  }
+
+  function burstConfetti() {
+    const container = document.getElementById('confetti-container');
+    const colors = ['#e74c3c','#f1c40f','#2ecc71','#3498db','#e67e22','#9b59b6','#1abc9c','#ff6b9d'];
+    const shapes = ['circle','rect','triangle'];
+
+    for (let i = 0; i < 60; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const shape = shapes[Math.floor(Math.random() * shapes.length)];
+      const size = 6 + Math.random() * 10;
+
+      el.style.width = size + 'px';
+      el.style.height = shape === 'rect' ? size * 0.6 + 'px' : size + 'px';
+      el.style.background = color;
+      el.style.left = (20 + Math.random() * 60) + '%';
+      el.style.top = (10 + Math.random() * 30) + '%';
+
+      if (shape === 'circle') el.style.borderRadius = '50%';
+      else if (shape === 'triangle') {
+        el.style.background = 'none';
+        el.style.width = '0';
+        el.style.height = '0';
+        el.style.borderLeft = size/2 + 'px solid transparent';
+        el.style.borderRight = size/2 + 'px solid transparent';
+        el.style.borderBottom = size + 'px solid ' + color;
+      }
+
+      const tx = (Math.random() - 0.5) * 400;
+      const ty = 200 + Math.random() * 500;
+      el.style.setProperty('--tx', tx + 'px');
+      el.style.setProperty('--ty', ty + 'px');
+      el.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+      el.style.setProperty('--delay', (Math.random() * 0.4) + 's');
+      el.style.setProperty('--duration', (1.5 + Math.random() * 1.5) + 's');
+
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.add('burst'));
+    }
+
+    // Stars
+    for (let i = 0; i < 8; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      star.textContent = ['✨','⭐','🌟'][Math.floor(Math.random()*3)];
+      star.style.left = (15 + Math.random() * 70) + '%';
+      star.style.top = (15 + Math.random() * 40) + '%';
+      star.style.setProperty('--delay', (Math.random() * 0.6) + 's');
+      container.appendChild(star);
+      requestAnimationFrame(() => star.classList.add('burst'));
+    }
+
+    setTimeout(() => { container.innerHTML = ''; }, 4000);
+  }
+
+  // Element SDK
+  const defaultConfig = {
+    greeting: '🎉 Congratulations Saim!',
+    message_body: 'You got your first ever job offer, and that too from TCS! Celebrate little wins, InshaAllah many more offer letters to come! Proud of you!',
+    sign_off: 'From, Anam',
+    envelope_text: 'tap to open',
+    background_color: '#fdf6ee',
+    accent_color: '#c0392b',
+    text_color: '#4a3728',
+    envelope_color: '#e8985e',
+    letter_bg: '#fffef7',
+    font_family: 'Caveat'
+  };
+
+  function applyConfig(config) {
+    const c = key => config[key] || defaultConfig[key];
+    document.getElementById('letter-greeting').textContent = c('greeting');
+    document.getElementById('letter-body').textContent = c('message_body');
+    document.getElementById('letter-signoff').textContent = c('sign_off');
+    document.getElementById('tap-text').textContent = c('envelope_text');
+
+    const app = document.getElementById('app');
+    const bg = c('background_color');
+    app.style.background = `linear-gradient(145deg, ${bg} 0%, ${adjustColor(bg, -10)} 50%, ${adjustColor(bg, -20)} 100%)`;
+
+    const accent = c('accent_color');
+    document.getElementById('letter-greeting').style.color = accent;
+    document.getElementById('letter-signoff').style.color = accent;
+    document.getElementById('letter-body').style.color = c('text_color');
+
+    const envColor = c('envelope_color');
+    document.querySelector('.envelope-body').style.background = envColor;
+    document.querySelector('.letter').style.background = c('letter_bg');
+
+    const font = c('font_family');
+    const stack = `${font}, cursive`;
+    document.getElementById('letter-greeting').style.fontFamily = stack;
+    document.getElementById('letter-body').style.fontFamily = stack;
+    document.getElementById('letter-signoff').style.fontFamily = stack;
+  }
+
+  function adjustColor(hex, amount) {
+    hex = hex.replace('#','');
+    const r = Math.max(0, Math.min(255, parseInt(hex.slice(0,2),16) + amount));
+    const g = Math.max(0, Math.min(255, parseInt(hex.slice(2,4),16) + amount));
+    const b = Math.max(0, Math.min(255, parseInt(hex.slice(4,6),16) + amount));
+    return `#${r.toString(16).padStart(2,'0')}${g.toString(16).padStart(2,'0')}${b.toString(16).padStart(2,'0')}`;
+  }
+
+  function makeMut(key) {
+    return {
+      get: () => window.elementSdk.config[key] || defaultConfig[key],
+      set: (v) => { window.elementSdk.config[key] = v; window.elementSdk.setConfig({ [key]: v }); }
+    };
+  }
+
+  if (window.elementSdk) {
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (config) => applyConfig(config),
+      mapToCapabilities: (config) => ({
+        recolorables: [
+          makeMut('background_color'),
+          makeMut('letter_bg'),
+          makeMut('text_color'),
+          makeMut('accent_color'),
+          makeMut('envelope_color')
+        ],
+        borderables: [],
+        fontEditable: makeMut('font_family'),
+        fontSizeable: undefined
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ['greeting', config.greeting || defaultConfig.greeting],
+        ['message_body', config.message_body || defaultConfig.message_body],
+        ['sign_off', config.sign_off || defaultConfig.sign_off],
+        ['envelope_text', config.envelope_text || defaultConfig.envelope_text]
+      ])
+    });
+  }
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ede5debd0b24448',t:'MTc3NjQ1OTcwNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
